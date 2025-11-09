@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kitty Farms — Status</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--muted:#94a3b8;--radius:14px}
+    *{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,#071029 0%, #071827 60%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:28px;max-width:760px;width:100%;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .title{display:flex;gap:14px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#c084fc,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#08122a}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}
+    .status-row{display:flex;align-items:center;gap:18px}
+    .badge{padding:10px 14px;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:10px}
+    .dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
+    .online{background:rgba(34,197,94,0.12);color:#22c55e}
+    .degraded{background:rgba(245,158,11,0.08);color:#f59e0b}
+    .maintenance{background:rgba(59,130,246,0.08);color:#3b82f6}
+    .offline{background:rgba(239,68,68,0.08);color:#ef4444}
+    .meta{margin-left:auto;color:var(--muted);font-size:13px}
+    .message{margin-top:18px;padding:16px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);color:#dbeafe}
+    footer{margin-top:18px;color:var(--muted);font-size:13px;display:flex;gap:12px;align-items:center}
+    .edit-hint{background:#001025;padding:8px 10px;border-radius:8px;font-size:13px;color:#7dd3fc}
+    .small{font-size:12px;color:var(--muted)}
+    @media (max-width:560px){.title{flex-direction:row}.meta{display:none}}
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="Kitty Farms status">
+    <div class="title">
+      <div class="logo">KF</div>
+      <div>
+        <h1>Kitty Farms</h1>
+        <p class="lead">Status page — one place to check if Kitty Farms is up.</p>
+      </div>
+    </div>
+
+    <!--
+      EDIT ONLY THIS SINGLE LINE TO CHANGE THE STATUS
+      Format: "<status>|<optional custom message>"
+      Allowed status values (case-insensitive): online, degraded, maintenance, offline
+      Examples:
+        "online|All systems operational"
+        "maintenance|Scheduled update — expected 30 minutes"
+    -->
+    <script>
+      // <-- EDIT THIS LINE ONLY
+      const STATUS_LINE = "online|All systems operational";
+      // ------------------------------
+
+      // parsing & rendering logic (no need to touch)
+      (function(){
+        const el = document.currentScript.parentElement;
+        const [rawStatus, ...msgParts] = STATUS_LINE.split('|');
+        const status = (rawStatus||'offline').trim().toLowerCase();
+        const message = msgParts.join('|').trim() || (status === 'online' ? 'All systems operational' : 'No additional details provided.');
+        const statusMap = {
+          online: {label:'Online', cls:'online', emoji:'✅'},
+          degraded: {label:'Degraded', cls:'degraded', emoji:'⚠️'},
+          maintenance: {label:'Maintenance', cls:'maintenance', emoji:'🛠️'},
+          offline: {label:'Offline', cls:'offline', emoji:'⛔'}
+        };
+        const meta = statusMap[status] || statusMap.offline;
+
+        // build DOM
+        const row = document.createElement('div'); row.className='status-row';
+        const badge = document.createElement('div'); badge.className = 'badge '+meta.cls; badge.innerHTML = `<span class="dot" style="background:currentColor"></span> ${meta.emoji} ${meta.label}`;
+        const timestamp = document.createElement('div'); timestamp.className='meta'; timestamp.textContent = 'Updated: ' + new Date().toLocaleString();
+        row.appendChild(badge); row.appendChild(timestamp);
+        el.appendChild(row);
+
+        const msg = document.createElement('div'); msg.className='message'; msg.textContent = message;
+        el.appendChild(msg);
+
+        const foot = document.createElement('footer');
+        const hint = document.createElement('div'); hint.className='edit-hint'; hint.textContent = 'Forum is currently up, use VPN/Proxy if you are unable to connect.';
+        const small = document.createElement('div'); small.className='small'; small.textContent = '© 2025 Kitty Farms';
+        foot.appendChild(hint); foot.appendChild(small);
+        el.appendChild(foot);
+
+      })();
+    </script>
+
+  </div>
+</body>
+</html>
